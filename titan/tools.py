@@ -1445,3 +1445,9 @@ def brain_review():
 _OPTIONAL = {"board_": cfg.BOARD_URL, "brain_": cfg.PM_BRAIN_DIR}
 for _name in [n for n in TOOLS if any(n.startswith(pre) and not on for pre, on in _OPTIONAL.items())]:
     TOOLS.pop(_name)
+
+# Bami hook: extra tools (Claude's list). Guarded so a problem there never breaks Titan's own tools.
+try:
+    import bami_ext.claude_list  # noqa: F401,E402  (registers its @tool functions)
+except Exception as _exc:
+    print("bami_ext tools not loaded:", _exc, flush=True)

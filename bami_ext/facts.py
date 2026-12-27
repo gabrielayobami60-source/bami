@@ -85,7 +85,17 @@ def text():
             L.append(t)
     except Exception as exc:
         L.append(f"(inbox unavailable: {exc})")
+    try:
+        from . import claude_list
+
+        t = claude_list.text()
+        if t:
+            L.append(t)
+    except Exception:
+        pass
     if L:
+        L.append("Claude's list = hands-on work for Gabriel's Claude Code terminal (add_to_claude_list); use it for "
+                 "CVs, applications, docs and code rather than trying to do them by voice.")
         L.append("Rules for Gabriel: you draft, he sends. Never send messages, submit applications or answer "
                  "eligibility/salary questions for him.")
     return "\n".join(L)
