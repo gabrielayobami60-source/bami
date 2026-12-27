@@ -5,6 +5,7 @@ Localhost only. Read-only access to the ao session database. Voice input lives i
 calls /api/wake and /api/ask on this server. Settings: see titan/config.py and .env.example.
 """
 
+from bami_ext import tts as _bami_tts
 import datetime
 import json
 import os
@@ -172,7 +173,7 @@ def _speaker():
                 if gen != SPEAK_GEN[0]:  # interrupted between dequeue and start: stay silent
                     continue
                 set_mode("speaking")
-                proc = subprocess.Popen(["say", "-v", VOICE, text])
+                proc = _bami_tts.start(text, VOICE)  # Bami hook: ElevenLabs if keyed, else say
                 CUR["say"] = proc
             proc.wait(timeout=120)
         except Exception as exc:

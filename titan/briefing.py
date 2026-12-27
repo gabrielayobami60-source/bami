@@ -57,6 +57,12 @@ def facts(calendar=None):
         f"Local AI: {'up, ' + str(sum(1 for x in lm.get('models', []) if x['state'] == 'loaded')) + ' model(s) loaded' if lm['ok'] else 'DOWN'}",
         f"{sum(1 for w in wf if w['status'] == 'failed')} of {len(wf)} scheduled jobs failing",
     ]
+    try:  # Bami hook: priorities, job pipeline, content drafts, inbox
+        from bami_ext import facts as _bami
+
+        f.update(_bami.briefing_facts())
+    except Exception as exc:
+        f["bami"] = [f"Bami facts unavailable: {exc}"]
     return f
 
 

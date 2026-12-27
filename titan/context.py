@@ -402,6 +402,13 @@ Focus /focus · Daily /daily · Goals /goals · System /system · AI Economics /
 Research: for a quick answer research it yourself with web search/fetch (open the job link, search the company) and answer; for a long one use research_opportunity or create_task, then task_result."""
 
 
+def _bami_text():
+    """Bami hook: Gabriel's priorities, job pipeline and inbox (bami_ext/facts.py)."""
+    from bami_ext import facts
+
+    return facts.text()
+
+
 def build(query="", cal=None):
     """The full knowledge block. `query` makes retrieval relevant (knowledge search)."""
     from . import api
@@ -420,6 +427,7 @@ def build(query="", cal=None):
         lambda: jobs_text(wf),
         work_text,
         lambda: next_text(cal),
+        _bami_text,
         lambda: plan_text(cal),
         lambda: world_text(query),
         boards_text,
