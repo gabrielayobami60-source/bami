@@ -1,4 +1,5 @@
-"""Speech: ElevenLabs when ELEVENLABS_API_KEY is set in .env, else macOS `say`.
+"""Speech: ElevenLabs when ELEVENLABS_API_KEY is set in .env, else the local Kokoro voice (bami_ext/kokoro_server.py,
+launchd local.bami.kokoro), else macOS `say`.
 
 start(text, voice) returns a running Popen (afplay or say) so Titan's interrupt can kill it as before.
 Any ElevenLabs failure falls back to `say` for that sentence, so Bami never goes silent.
@@ -31,11 +32,26 @@ def _eleven(text):
     return f.name
 
 
+KOKORO_URL = os.environ.get("BAMI_KOKORO_URL", "http://127.0.0.1:4181/tts")
+
+
+def _kokoro(text):
+    if not KOKORO_URL:
+        return None
+    req = urllib.request.Request(KOKORO_URL, data=text.encode(), headers={"Content-Type": "text/plain"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        audio = r.read()
+    f = tempfile.NamedTemporaryFile(prefix="bami-", suffix=".wav", delete=False)
+    f.write(audio)
+    f.close()
+    return f.name
+
+
 def _cleanup(keep):
     """Delete earlier clips (each sentence is one small mp3 in the temp folder)."""
     d = os.path.dirname(keep)
     for n in os.listdir(d):
-        if n.startswith("bami-") and n.endswith(".mp3") and os.path.join(d, n) != keep:
+        if n.startswith("bami-") and n.endswith((".mp3", ".wav")) and os.path.join(d, n) != keep:
             try:
                 if os.path.getmtime(os.path.join(d, n)) < os.path.getmtime(keep) - 120:
                     os.remove(os.path.join(d, n))
@@ -44,11 +60,12 @@ def _cleanup(keep):
 
 
 def start(text, voice):
-    try:
-        path = _eleven(text)
-        if path:
-            _cleanup(path)
-            return subprocess.Popen(["afplay", path])  # killed directly by Titan's interrupt
-    except Exception as exc:
-        print("ElevenLabs failed, using say:", exc, flush=True)
+    for name, fn in (("ElevenLabs", _eleven), ("Kokoro", _kokoro)):
+        try:
+            path = fn(text)
+            if path:
+                _cleanup(path)
+                return subprocess.Popen(["afplay", path])  # killed directly by Titan's interrupt
+        except Exception as exc:
+            print(f"{name} voice failed, trying the next one:", exc, flush=True)
     return subprocess.Popen(["say", "-v", voice, text])
