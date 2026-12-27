@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Titan OS</title>
+<title>Bami</title>
 <style>
 :root{--bg:#050b14;--panel:#0a1626cc;--line:#16466a;--cy:#4fd8ff;--cy2:#2a8bd0;--tx:#d6ecff;--mut:#6f97b8;--ok:#4ff0a0;--warn:#ffb347;--bad:#ff6b6b}
 *{box-sizing:border-box}
@@ -98,14 +98,14 @@ button.ok{background:#1f7a55} button.no{background:#7a2f2f}
 </head>
 <body>
 <div class="grid">
-  <header><b id="nm">TITAN OS</b><span id="mode">idle</span><div class="chips" id="chips"></div><button id="mute" class="ghost" title="Turn Titan's listening off or on" onclick="toggleMute()" style="padding:3px 10px;font-size:11px;letter-spacing:.1em">🎙 LISTENING</button><a href="/app">FULL CONSOLE ›</a><span id="clock"></span></header>
+  <header><b id="nm">BAMI</b><span id="mode">idle</span><div class="chips" id="chips"></div><button id="mute" class="ghost" title="Turn Bami's listening off or on" onclick="toggleMute()" style="padding:3px 10px;font-size:11px;letter-spacing:.1em">🎙 LISTENING</button><a href="/app">FULL CONSOLE ›</a><span id="clock"></span></header>
   <section class="panel left"><h2>Agents <small id="agsub"></small></h2><div class="scroll" id="agents"><div class="empty">Loading…</div></div></section>
   <section class="panel center"><canvas id="orb"></canvas><div class="say" id="say"></div></section>
   <section class="panel right">
     <div class="tabs" id="tabs"><button data-t="mission" class="on">Mission</button><button data-t="next">Next</button><button data-t="today">Today</button><button data-t="queue">Queue</button><button data-t="appr">Approve<span class="bd" id="apn" style="display:none"></span></button><button data-t="brain">Brain</button></div>
     <div class="scroll" id="rp"><div class="empty">Loading…</div></div></section>
   <section class="panel log"><h2>Log</h2><div class="scroll" id="log"></div>
-    <form id="f"><input id="q" placeholder="Ask Titan…" autocomplete="off"><button>Ask</button><button type="button" class="ghost" id="dlg" title="Create a task for Titan's worker">Delegate</button></form></section>
+    <form id="f"><input id="q" placeholder="Ask Bami…" autocomplete="off"><button>Ask</button><button type="button" class="ghost" id="dlg" title="Create a task for Bami's worker">Delegate</button></form></section>
 </div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script>
@@ -120,7 +120,7 @@ const ago=t=>{if(!t)return '—';const ms=typeof t==='number'?(t>1e11?t:t*1000):
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})},1000);
 function setMode(m){mode=m;$('mode').textContent=m}
 function setMuted(v){window._muted=!!v;const b=$('mute');b.textContent=v?'🔇 MUTED · CLICK TO LISTEN':'🎙 LISTENING';b.style.color=v?'var(--warn)':'';b.style.borderColor=v?'var(--warn)':''}
-async function toggleMute(){try{const r=await (await fetch('/api/mute',{method:'POST',headers:H,body:JSON.stringify({on:!window._muted})})).json();setMuted(r.muted);toast(r.muted?'Muted: Titan is not listening':'Listening again')}catch(e){toast('Could not reach Titan')}}
+async function toggleMute(){try{const r=await (await fetch('/api/mute',{method:'POST',headers:H,body:JSON.stringify({on:!window._muted})})).json();setMuted(r.muted);toast(r.muted?'Muted: Bami is not listening':'Listening again')}catch(e){toast('Could not reach Bami')}}
 fetch('/api/mode').then(r=>r.json()).then(m=>setMuted(m.muted)).catch(()=>{});
 function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0b2540;border:1px solid var(--cy);padding:7px 14px;border-radius:8px;z-index:20';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 
@@ -164,7 +164,7 @@ async function agentModal(id){const a=await j('/agents/'+encodeURIComponent(id))
    ${w?`<form onsubmit="event.preventDefault();assign(this)"><input name="t" placeholder="Assign a task to this agent…"><button>Assign</button></form>`:''}
    <p style="display:flex;gap:6px;flex-wrap:wrap">${w?(a.paused?`<button onclick="agAct('${esc(a.id)}','resume')">Resume</button>`:`<button class="ghost" onclick="agAct('${esc(a.id)}','pause')">Pause worker</button>`):''}
      <button class="ghost" onclick="agAct('${esc(a.id)}','${a.hidden?'unhide':'hide'}')">${a.hidden?'Show in view':'Remove from view'}</button></p>
-   ${w?'':'<div class="mut" style="font-size:11px">Removing hides it from this dashboard only. Titan never deletes ao sessions or launchd jobs.</div>'}
+   ${w?'':'<div class="mut" style="font-size:11px">Removing hides it from this dashboard only. Bami never deletes ao sessions or launchd jobs.</div>'}
    ${sch?`<p><button onclick="runJob('${esc(sch)}')">Run now (asks your approval)</button></p>`:''}
    ${a.logs?`<div class="sec">Logs</div><pre>${esc((a.logs.lines||[]).slice(-25).join('\n')||a.logs.error||'empty')}</pre>`:''}
    ${w?titanTasks(a):''}<div class="sec">${w?'':'Recent activity'}</div>${(w?[]:(a.executions||[])).slice(0,12).map(x=>`<div class="row"><span class="${x.status}"><i class="dot"></i>${esc((x.title||'').slice(0,60))}<br><span class="mut">${esc((x.update||x.task||'').slice(0,110))}</span></span><span class="mut">${ago(x.updated_at)}</span></div>`).join('')||'<div class="empty">none recorded</div>'}`)}
@@ -180,7 +180,7 @@ async function tact(id,a){const r=await j(`/tasks/${id}/${a}`,{});toast(r.error|
 function box(h){$('mbox').innerHTML=h+'<p style="text-align:right"><button class="ghost" onclick="closeM()">Close</button></p>';$('modal').style.display='flex'}
 function closeM(){$('modal').style.display='none'}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
-async function delegate(text,title){const r=await j('/tasks',{title:title||text.slice(0,80),description:title?text:'',category:'research'});toast(r.error||'Delegated to Titan worker');tab='queue';await refresh()}
+async function delegate(text,title){const r=await j('/tasks',{title:title||text.slice(0,80),description:title?text:'',category:'research'});toast(r.error||'Delegated to Bami worker');tab='queue';await refresh()}
 $('dlg').onclick=()=>{const t=$('q').value.trim();if(!t){toast('Type the task first');return}$('q').value='';delegate(t)};
 
 // ---------- right panel
@@ -189,11 +189,11 @@ function renderRight(){document.querySelectorAll('#tabs button').forEach(b=>b.cl
   if(tab==='brain'){if(!$('bq'))drawBrain();return}
   if(tab==='next'){const A=(D.next||[]).filter(a=>a.tag!=='calm'),calm=(D.next||[]).find(a=>a.tag==='calm');
     const card=a=>`<div class="card" style="cursor:default"><div class="n"><span>${a.owner==='titan'?'🤖':'🧑'} ${esc(a.title)}</span><small>${a.tag} <button class="ghost" title="Dismiss" style="padding:0 6px;margin-left:4px" onclick="dismissNext(${esc(JSON.stringify(JSON.stringify([a.tag,a.title])))})">✕</button></small></div><div class="t" style="max-height:none">${esc(a.why)}</div>
-      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${a.action.go?`<button class="ghost" onclick="goView('${a.action.go}')">Open</button>`:''}${a.owner==='titan'&&!a.action.go?`<button class="ok" onclick="doNext(${esc(JSON.stringify(JSON.stringify(a.action)))})">Let Titan do it</button>`:''}<button class="ghost" onclick="brain(${esc(JSON.stringify(JSON.stringify(a.title+' — '+a.why)))})">Brainstorm</button><button class="ghost" onclick="dismissNext(${esc(JSON.stringify(JSON.stringify([a.tag,a.title])))})">Done</button></div></div>`;
-    el.innerHTML=`<div class="sec">Recommended next · ${A.length}</div>`+(A.length?A.map(card).join(''):`<div class="card" style="cursor:default;text-align:center"><div style="font-size:26px">✨</div><b>You're all caught up</b><div class="t" style="max-height:none">Nothing needs you right now. Good moment for deep work, or have Titan suggest something.</div><div style="display:flex;gap:6px;margin-top:8px;justify-content:center;flex-wrap:wrap"><button class="ghost" onclick="brain('What should I focus on next? Look at everything and suggest the best use of my time.')">Ask Titan what to do</button></div></div>`)
-      +'<div class="empty" style="font-size:11px">🤖 Titan can do it · 🧑 needs you. ✕ or Done hides one; it returns only if things change. <a href="#" onclick="restoreNext();return false" style="color:var(--cy)">Show dismissed again</a></div>';return}
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${a.action.go?`<button class="ghost" onclick="goView('${a.action.go}')">Open</button>`:''}${a.owner==='titan'&&!a.action.go?`<button class="ok" onclick="doNext(${esc(JSON.stringify(JSON.stringify(a.action)))})">Let Bami do it</button>`:''}<button class="ghost" onclick="brain(${esc(JSON.stringify(JSON.stringify(a.title+' — '+a.why)))})">Brainstorm</button><button class="ghost" onclick="dismissNext(${esc(JSON.stringify(JSON.stringify([a.tag,a.title])))})">Done</button></div></div>`;
+    el.innerHTML=`<div class="sec">Recommended next · ${A.length}</div>`+(A.length?A.map(card).join(''):`<div class="card" style="cursor:default;text-align:center"><div style="font-size:26px">✨</div><b>You're all caught up</b><div class="t" style="max-height:none">Nothing needs you right now. Good moment for deep work, or have Bami suggest something.</div><div style="display:flex;gap:6px;margin-top:8px;justify-content:center;flex-wrap:wrap"><button class="ghost" onclick="brain('What should I focus on next? Look at everything and suggest the best use of my time.')">Ask Bami what to do</button></div></div>`)
+      +'<div class="empty" style="font-size:11px">🤖 Bami can do it · 🧑 needs you. ✕ or Done hides one; it returns only if things change. <a href="#" onclick="restoreNext();return false" style="color:var(--cy)">Show dismissed again</a></div>';return}
   if(tab==='today'){const c=D.cal;
-    if(!c.ok){el.innerHTML=`<div class="sec">Calendar</div><div class="empty">${esc(c.error||'Not connected')}</div><div class="empty">To connect Google Calendar: in Claude Code run <b>/mcp</b>, choose <b>claude.ai Google Calendar</b>, approve access. Titan picks it up within a minute.</div>`;return}
+    if(!c.ok){el.innerHTML=`<div class="sec">Calendar</div><div class="empty">${esc(c.error||'Not connected')}</div><div class="empty">To connect Google Calendar: in Claude Code run <b>/mcp</b>, choose <b>claude.ai Google Calendar</b>, approve access. Bami picks it up within a minute.</div>`;return}
     const now=Date.now()/1000,ev=c.events||[];
     el.innerHTML=`<div class="sec">${new Date().toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})} · ${esc(c.source||'')}</div>`+(ev.length?ev.map(e=>{const s=e._ts||0,en=e.end?Date.parse(e.end)/1000:s+3600;const cls=e.all_day?'':(now>en?'past':(now>=s?'now':''));
       return `<div class="ev ${cls}"><small>${esc(e.start_txt||'')}${cls==='now'?' · NOW':''}${e.location?' · '+esc(String(e.location).slice(0,40)):''}</small><br>${esc(e.summary||'Event')}${e.meeting_url?` <a href="${esc(e.meeting_url)}" target="_blank" style="color:var(--cy)">join</a>`:''}</div>`}).join(''):'<div class="empty">Nothing on the calendar today.</div>');return}
@@ -208,7 +208,7 @@ function renderRight(){document.querySelectorAll('#tabs button').forEach(b=>b.cl
      <div class="sec">Recent events</div>${(o.events||[]).slice(0,8).map(e=>r(esc(e.kind)+' <span class="mut">'+esc(e.source)+'</span>',ago(e.ts),e.severity==='error'?'badc':e.severity==='warn'?'warnc':'mut')).join('')||'<div class="empty">none yet</div>'}`;return}
   if(tab==='queue'){const T=D.tasks,live=T.filter(t=>t.status!=='completed'),done=T.filter(t=>t.status==='completed');
     const card=t=>`<div class="card ${t.status}" onclick="taskModal('${t.id}')"><div class="n"><span><i class="dot"></i>${esc(t.title.slice(0,60))}</span><small>${esc(t.status.replace('_',' '))}</small></div><div class="t">${esc(t.model||'')} ${t.error?'· '+esc(t.error.slice(0,80)):(t.output?'· '+esc(t.output.slice(0,80)):'')}</div></div>`;
-    el.innerHTML=`<div class="sec">Active · ${live.length}</div>`+(live.length?live.slice(0,30).map(card).join(''):'<div class="empty">Nothing running or waiting. Type in the box below and press Delegate to give Titan a task.</div>')
+    el.innerHTML=`<div class="sec">Active · ${live.length}</div>`+(live.length?live.slice(0,30).map(card).join(''):'<div class="empty">Nothing running or waiting. Type in the box below and press Delegate to give Bami a task.</div>')
       +(done.length?`<details ${OPEN.q?'open':''} ontoggle="OPEN.q=this.open" style="margin-top:8px"><summary class="sec" style="cursor:pointer">Completed · ${done.length}</summary>${done.slice(0,30).map(card).join('')}<div style="margin-top:6px"><button class="ghost" onclick="clearDone()">Clear completed</button></div></details>`:'');return}
   if(tab==='appr'){const P=D.appr.pending;
     el.innerHTML=`<div class="sec">Waiting for you · ${P.length}</div>`+(P.length?P.map(a=>`<div class="card"><b>${esc(a.action)}</b><div class="t" style="max-height:none">${esc(a.category.replace(/_/g,' '))} · by ${esc(a.requester)}<br>${a.outcome?`<b>${esc(a.outcome)}</b><br>`:''}${esc(a.consequences||a.reason)}</div><div style="display:flex;gap:6px;margin-top:6px"><button class="ok" onclick="dec('${a.id}','approve')">Approve</button><button class="no" onclick="dec('${a.id}','reject')">Reject</button></div></div>`).join(''):'<div class="empty">Nothing needs your approval.</div>')+
@@ -217,7 +217,7 @@ function drawBrain(){$('rp').innerHTML=`<div class="sec">PM Brain · your second
   <div id="bgw" style="height:250px;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative"></div><div id="bsel" style="font-size:12px;margin:6px 0;min-height:18px;color:var(--mut)">Tap a dot to see what it connects to.</div><div id="bex" style="font-size:12px;color:var(--mut);margin-bottom:6px"></div>
   <div style="display:flex;gap:6px;margin-bottom:8px"><button class="ghost" style="flex:1" onclick="location.href='/app#brain'">Open full brain ↗</button><button class="ghost" onclick="BGh&&BGh.fit()">Fit</button></div>
   <form id="bf" style="display:flex;gap:6px;margin-bottom:8px"><input id="bq" placeholder="Ask or find… (playbooks, decisions, notes)" autocomplete="off" style="flex:1"><button>Ask</button></form><div id="bres"></div>
-  <details style="margin-top:8px"><summary class="sec" style="cursor:pointer">Inbox · drop a thought</summary><div style="font-size:11px;color:var(--mut);margin:6px 0">Titan files it: tags, links to related notes, a summary and a next action.</div><input id="bct" placeholder="One line" style="width:100%;margin:4px 0"><select id="bkind" style="width:100%;margin:4px 0"><option value="insight">💡 Idea or lesson</option><option value="decision">⚖️ Decision I need to make</option><option value="meeting">🗓 Meeting note</option><option value="inbox">📥 Something else</option></select><textarea id="bcx" rows="3" placeholder="Details (optional)" style="width:100%"></textarea><div style="margin-top:6px"><button class="ghost" onclick="brainSave()">Save and let Titan file it</button></div></details>
+  <details style="margin-top:8px"><summary class="sec" style="cursor:pointer">Inbox · drop a thought</summary><div style="font-size:11px;color:var(--mut);margin:6px 0">Bami files it: tags, links to related notes, a summary and a next action.</div><input id="bct" placeholder="One line" style="width:100%;margin:4px 0"><select id="bkind" style="width:100%;margin:4px 0"><option value="insight">💡 Idea or lesson</option><option value="decision">⚖️ Decision I need to make</option><option value="meeting">🗓 Meeting note</option><option value="inbox">📥 Something else</option></select><textarea id="bcx" rows="3" placeholder="Details (optional)" style="width:100%"></textarea><div style="margin-top:6px"><button class="ghost" onclick="brainSave()">Save and let Bami file it</button></div></details>
   <div style="margin-top:10px"><button class="ghost" onclick="brainReview()">Weekly review</button></div>`;
   $('bf').onsubmit=e=>{e.preventDefault();BGh&&BGh.search($('bq').value);brainAsk($('bq').value)};
   j('/brain/status').then(s=>{$('bst').textContent=s.error?s.error:`${s.notes} notes · search: ${s.search}`});
@@ -231,9 +231,9 @@ async function brainExplainHud(p){const e=$('bex');for(let n=0;n<60;n++){if(!e||
 async function brainExplain(p,id){for(let n=0;n<60;n++){const e=document.getElementById(id);if(!e||e.dataset.p!==p)return;let r;try{r=await j('/brain/explain?path='+encodeURIComponent(p))}catch(x){return}
  if(r.summary){e.innerHTML=mdLite(r.summary);return}if(r.error){e.textContent='Could not write the how-to: '+r.error;return}await new Promise(k=>setTimeout(k,2500))}}
 async function brainAsk(q){if(!q.trim())return;$('bres').innerHTML='<div class="empty">Searching…</div>';const r=await j('/brain/search?q='+encodeURIComponent(q));
-  $('bres').innerHTML=r.error?`<div class="empty">${esc(r.error)}</div>`:(r.results||[]).map(x=>`<div class="card" style="cursor:pointer" onclick="brainOpen('${esc(x.path)}');BGh&&BGh.select('${esc(x.path)}')"><div class="n"><span>${esc(x.title)}</span><small>${esc(x.type)}${x.stale?' · ⚠ review overdue':''}</small></div><div class="t" style="max-height:none">${esc(x.snippet.slice(0,220))}</div><small style="color:var(--mut)">${esc(x.cite)}</small></div>`).join('')||'<div class="empty">Not found in the brain. Capture it below, or ask Titan to draft a playbook.</div>'}
+  $('bres').innerHTML=r.error?`<div class="empty">${esc(r.error)}</div>`:(r.results||[]).map(x=>`<div class="card" style="cursor:pointer" onclick="brainOpen('${esc(x.path)}');BGh&&BGh.select('${esc(x.path)}')"><div class="n"><span>${esc(x.title)}</span><small>${esc(x.type)}${x.stale?' · ⚠ review overdue':''}</small></div><div class="t" style="max-height:none">${esc(x.snippet.slice(0,220))}</div><small style="color:var(--mut)">${esc(x.cite)}</small></div>`).join('')||'<div class="empty">Not found in the brain. Capture it below, or ask Bami to draft a playbook.</div>'}
 async function brainOpen(p){const r=await j('/brain/note?path='+encodeURIComponent(p));box(`<h2 style="margin-top:0">${esc(p)}</h2><pre style="white-space:pre-wrap;font:inherit">${esc(r.error||r.text)}</pre>`)}
-async function brainSave(){const t=$('bct').value.trim();if(!t)return toast('Add a title');const r=await j('/brain/capture',{title:t,text:$('bcx').value,type:$('bkind').value});toast(r.error||'Saved. Titan is filing it');if(!r.error){$('bct').value='';$('bcx').value=''}}
+async function brainSave(){const t=$('bct').value.trim();if(!t)return toast('Add a title');const r=await j('/brain/capture',{title:t,text:$('bcx').value,type:$('bkind').value});toast(r.error||'Saved. Bami is filing it');if(!r.error){$('bct').value='';$('bcx').value=''}}
 async function brainReview(){const r=await j('/brain/review');$('bres').innerHTML=`<div class="card"><pre style="white-space:pre-wrap;font:inherit;margin:0">${esc(r.error||r.text)}</pre></div>`}
 async function dismissNext(a){const [tag,title]=JSON.parse(a);await j('/next/dismiss',{tag,title});toast('Dismissed');await refresh()}
 async function restoreNext(){await j('/next/restore',{});toast('Showing everything again');await refresh()}
@@ -267,7 +267,7 @@ $('log').addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)retu
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,old);else old()});
 $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t)return;$('q').value='';
   fetch('/api/ask',{method:'POST',body:JSON.stringify({text:t,context:{view:'voice HUD'}})})};
-fetch('/api/state').then(r=>r.json()).then(s=>{NAME=s.name||NAME;ui0=s.ui;$('nm').textContent=NAME.toUpperCase()+' OS';document.title=NAME+' OS';$('q').placeholder='Ask '+NAME+'…';setMode(s.mode);D.cal=s.calendar;s.log.forEach(addLog);renderRight()});
+fetch('/api/state').then(r=>r.json()).then(s=>{NAME=s.name||NAME;ui0=s.ui;$('nm').textContent=NAME.toUpperCase();document.title=NAME;$('q').placeholder='Ask '+NAME+'…';setMode(s.mode);D.cal=s.calendar;s.log.forEach(addLog);renderRight()});
 refresh();setInterval(refresh,8000);
 let es=null;const _H=ev=>{const m=JSON.parse(ev.data);
   if(m.kind==='mode')setMode(m.mode);
@@ -279,14 +279,14 @@ let es=null;const _H=ev=>{const m=JSON.parse(ev.data);
   else if(m.kind==='snapshot'){if(m.ui&&ui0&&m.ui!==ui0){location.reload();return}D.cal=m.calendar;if(tab==='today')renderRight()}};
 function sse(){if(es||document.hidden)return;es=new EventSource('/events');es.onmessage=_H}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){es&&es.close();es=null}else{sse();refresh()}});
-/* one live-update stream for ALL Titan tabs: whichever tab holds the lock opens it and relays to the others (Chrome allows only 6 connections per address; one stream per tab used them all up) */
+/* one live-update stream for ALL Bami tabs: whichever tab holds the lock opens it and relays to the others (Chrome allows only 6 connections per address; one stream per tab used them all up) */
 (function(){if(!navigator.locks||!window.BroadcastChannel)return;const bc=new BroadcastChannel('titan-events');bc.onmessage=e=>{try{_H({data:e.data})}catch(x){}};
  sse=function(){};try{es&&es.close()}catch(x){}es=null;
  navigator.locks.request('titan-sse',()=>new Promise(()=>{const s=new EventSource('/events');s.onmessage=e=>{try{bc.postMessage(e.data)}catch(x){}_H(e)}}))})();
 sse();
 
 
-// Titan driving the screen (server already refused approve/delete/run-type clicks)
+// Bami driving the screen (server already refused approve/delete/run-type clicks)
 function runActions(acts){acts.forEach((a,i)=>setTimeout(()=>{
   if(a.type==='tab'){tab=a.value;renderRight()}
   else if(a.type==='agent'){agentModal(a.value)}
@@ -306,7 +306,7 @@ function frame(ts){
   const dt=Math.min(.05,(ts-lastTs)/1000||.016);lastTs=ts;
   const w=cv.clientWidth,h=cv.clientHeight,cx=w/2,cy=h/2-8,R=Math.min(w,h)*.25;
   ctx.clearRect(0,0,w,h);
-  // sound energy: real mic level while you talk; synthetic speech pulse while Titan talks
+  // sound energy: real mic level while you talk; synthetic speech pulse while Bami talks
   let drive=micT;
   if(mode==='speaking')drive=Math.max(drive,.3+.2*Math.abs(Math.sin(ts/260))*Math.abs(Math.sin(ts/610+1)));
   if(mode==='thinking')drive=Math.max(drive,.12+.08*Math.sin(ts/300));
