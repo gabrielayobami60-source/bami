@@ -47,6 +47,28 @@ def _kokoro(text):
     return f.name
 
 
+_AHEAD = {}  # text -> Future of the audio file, made while the previous sentence is playing
+_POOL = None
+
+
+def prefetch(texts):
+    """Start making audio for the sentences queued next, so there is no wait between them."""
+    global _POOL
+    if os.environ.get("ELEVENLABS_API_KEY", "").strip():
+        fn = _eleven
+    elif KOKORO_URL:
+        fn = _kokoro
+    else:
+        return
+    if _POOL is None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        _POOL = ThreadPoolExecutor(max_workers=2)
+    for t in texts[:3]:
+        if t and t not in _AHEAD:
+            _AHEAD[t] = (fn.__name__, _POOL.submit(fn, t))
+
+
 def _cleanup(keep):
     """Delete earlier clips (each sentence is one small mp3 in the temp folder)."""
     d = os.path.dirname(keep)
@@ -60,6 +82,15 @@ def _cleanup(keep):
 
 
 def start(text, voice):
+    ahead = _AHEAD.pop(text, None)
+    if ahead:
+        try:
+            path = ahead[1].result(timeout=30)
+            if path:
+                _cleanup(path)
+                return subprocess.Popen(["afplay", path])
+        except Exception as exc:
+            print("prefetched voice failed, making it again:", exc, flush=True)
     for name, fn in (("ElevenLabs", _eleven), ("Kokoro", _kokoro)):
         try:
             path = fn(text)

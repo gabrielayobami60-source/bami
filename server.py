@@ -163,6 +163,15 @@ SPEAK_LOCK = threading.Lock()
 SPEAK_GEN = [0]  # bumped by interrupt(); a sentence dequeued before the bump must never start talking after it
 
 
+def _queue_speech(text):
+    """Bami hook: start making the audio as soon as a sentence is ready, then queue it."""
+    try:
+        _bami_tts.prefetch([text])
+    except Exception:
+        pass
+    speech_q.put(text)
+
+
 def _speaker():
     """One worker speaks queued sentences in order, so speech starts while text is still arriving."""
     while True:
@@ -173,6 +182,7 @@ def _speaker():
                 if gen != SPEAK_GEN[0]:  # interrupted between dequeue and start: stay silent
                     continue
                 set_mode("speaking")
+                _bami_tts.prefetch(list(speech_q.queue))
                 proc = _bami_tts.start(text, VOICE)  # Bami hook: ElevenLabs if keyed, else say
                 CUR["say"] = proc
             proc.wait(timeout=120)
@@ -199,6 +209,7 @@ def interrupt():
                     p.kill()
                 except Exception:
                     pass
+        _bami_tts._AHEAD.clear()
         while True:  # drop everything not yet spoken
             try:
                 speech_q.get_nowait()
@@ -218,7 +229,7 @@ def _wait_speech(limit=120):
 
 def speak(text):
     """Queue text for speech and block until it has been spoken."""
-    speech_q.put(text)
+    _queue_speech(text)
     _wait_speech()
 
 
@@ -840,7 +851,7 @@ def ask(text, context=None, alt=""):
             pacer.set(clean, sources)
         sents, spoken[0] = next_sentences(clean, spoken[0])
         for s_ in sents:
-            speech_q.put(s_)
+            _queue_speech(s_)
 
     try:
         reply = answer(text, on_partial)
@@ -859,7 +870,7 @@ def ask(text, context=None, alt=""):
     pacer.set(clean or "(no answer)", sources, final=True)
     sents, spoken[0] = next_sentences(clean, spoken[0], final=True)
     for s_ in sents:
-        speech_q.put(s_)
+        _queue_speech(s_)
     state["history"] += [("user", text), ("titan", clean)]
     state["history"] = state["history"][-16:]
     state["streaming"] = False

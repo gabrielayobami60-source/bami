@@ -16,6 +16,7 @@ from kokoro import KPipeline
 
 VOICE = os.environ.get("BAMI_KOKORO_VOICE", "bm_george")
 SPEED = float(os.environ.get("BAMI_KOKORO_SPEED", "1.05"))
+TAIL = float(os.environ.get("BAMI_KOKORO_TAIL", "0.12"))  # seconds of pause kept after each sentence
 PORT = int(os.environ.get("BAMI_KOKORO_PORT", "4181"))
 
 PIPE = KPipeline(lang_code="b", repo_id="hexgrad/Kokoro-82M")  # b = British English
@@ -26,6 +27,9 @@ def synth(text):
     with LOCK:
         parts = [a for _, _, a in PIPE(text, voice=VOICE, speed=SPEED) if a is not None]
     audio = np.concatenate([np.asarray(p) for p in parts]) if parts else np.zeros(2400)
+    loud = np.flatnonzero(np.abs(audio) > 0.01)
+    if loud.size:  # trim the silence Kokoro leaves around each sentence, keeping a short natural pause
+        audio = audio[max(0, loud[0] - 1200): loud[-1] + int(24000 * TAIL)]
     buf = io.BytesIO()
     sf.write(buf, audio, 24000, format="WAV")
     return buf.getvalue()
